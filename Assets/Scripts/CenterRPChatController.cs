@@ -19,15 +19,13 @@ public class CenterRPChatController : MonoBehaviour
     [SerializeField] private TMP_InputField playerInputField;
     [SerializeField] private Button sendButton;
     [SerializeField] private Button leaveConversationButton;
+    
+    [Header("RP Character Controller")]
+    [SerializeField] private RPCharacterController characterController;
 
     [Header("Stage Portraits")]
     [SerializeField] private CharacterIdleSway playerPortraitSway;
     [SerializeField] private CharacterIdleSway npcPortraitSway;
-    
-    [Header("NPC Data")]
-    [SerializeField] private OtherWardrobeDatabaseSO otherWardrobeDatabaseSo;
-    [SerializeField] private NonPlayerPaperDollLayerGroup nonPlayerPaperDollLayerGroup;
-    [SerializeField] private NonPlayerPortraitLoader  nonPlayerPortraitLoader;
     
     [Header("Choice Buttons")]
     [SerializeField] private Transform choiceButtonContainer;
@@ -70,7 +68,7 @@ public class CenterRPChatController : MonoBehaviour
         {
             leaveConversationButton.onClick.AddListener(CloseChat);
         }
-        GenerateNonPlayerForApproach();
+        InitializeCharacterApproach();
     }
 
     private void Update()
@@ -88,47 +86,20 @@ public class CenterRPChatController : MonoBehaviour
         }
     }
 
-    public void GenerateNonPlayerForApproach()
+    public void InitializeCharacterApproach()
     {  
-        var nonPlayer1 = RPCharacterData.GenerateRandomCharacter();
-        var nonPlayer2 = RPCharacterData.GenerateRandomCharacter();
-        var nonPlayer3 = RPCharacterData.GenerateRandomCharacter();
-        
-        GenerateNonPlayerSprites(nonPlayer1);
-        GenerateNonPlayerSprites(nonPlayer2);
-        GenerateNonPlayerSprites(nonPlayer3);
-
-        DisplayChoices(nonPlayer1);
-        DisplayChoices(nonPlayer2);
-        DisplayChoices(nonPlayer3);
-    }
-
-    public void GenerateNonPlayerSprites(RPCharacterSO npc)
-    {
-        if (npc.characterRace == RPCharacterData.CharacterRaces.Human)
-        {
-            npc.bodySprite = otherWardrobeDatabaseSo.humanBodyVariants[0];
-            npc.outfitSprite = otherWardrobeDatabaseSo.humanOuterwearVariants[0];
-        }
-
-        if (npc.characterRace == RPCharacterData.CharacterRaces.Orc)
-        {
-            npc.bodySprite = otherWardrobeDatabaseSo.orcBodyVariants[0];
-            npc.outfitSprite = otherWardrobeDatabaseSo.humanOuterwearVariants[0];
-        }
-
-        if (npc.characterRace == RPCharacterData.CharacterRaces.Elf)
-        {
-            npc.bodySprite = otherWardrobeDatabaseSo.elfBodyVariants[0];
-            npc.outfitSprite = otherWardrobeDatabaseSo.elfOuterwearVariants[0];
-        }
+        characterController.GenerateNonPlayersForApproach();
+        DisplayChoices(characterController.GetFirstCharacter());
+        DisplayChoices(characterController.GetSecondCharacter());
+        DisplayChoices(characterController.GetThirdCharacter());
     }
     
     private void DisplayChoices(RPCharacterSO npc)
     {
         if (choiceButtonContainer == null || choiceButtonPrefab == null) return;
         
-        Button btn = Instantiate(choiceButtonPrefab, choiceButtonContainer);
+        var btn = Instantiate(choiceButtonPrefab, choiceButtonContainer);
+        var cr = npc.GetCharacterRaceString();
         btn.GetComponentInChildren<TextMeshProUGUI>().text = npc.titleOrVibe;
 
         btn.onClick.AddListener(() =>
@@ -148,14 +119,16 @@ public class CenterRPChatController : MonoBehaviour
         chatLogText.text = "";
         centerChatPanel.SetActive(true);
         choiceButtonContainer.gameObject.SetActive(false);
-        otherWardrobeDatabaseSo.ApplyProfileToNPC(npc, nonPlayerPaperDollLayerGroup);
+        characterController.wardrobeDatabaseSo.ApplyProfileToNPC(npc, characterController.nonPlayerPaperDollLayerGroup);
+        characterController.ShowAllNonPlayers();
 
         // Seed the LLM with both the NPC's persona/ambient quirk and the Player's custom appearance
         string systemPrompt = $@"
-You are roleplaying as {npc.characterName} ({npc.titleOrVibe}) in a gritty low-fantasy sword-and-sorcery setting inspired by Robert E. Howard's Hyborian Age.
+You are roleplaying as a ({npc.titleOrVibe}) in a gritty low-fantasy sword-and-sorcery setting inspired by Robert E. Howard's Hyborian Age.
 Right before the player walked up to you, you were doing this: {npc.ambientHook}
 
 Your character details & secret quirks:
+It is {npc.isVampire} that your character is a vampire.
 {npc.llmSystemPersona}
 
 The character approaching you is {player.characterName} ({player.titleOrClass}).
@@ -179,8 +152,15 @@ Roleplay rules:
         StopAllCoroutines();
         _isWaitingForAI = false;
         centerChatPanel.SetActive(false);
-        choiceButtonContainer.gameObject.SetActive(false);
-        GenerateNonPlayerForApproach();
+        choiceButtonContainer.gameObject.SetActive(true);
+        // Remove buttons from container to make room for the next three
+        for (int i = choiceButtonContainer.childCount - 1; i >= 0; i--)
+        {
+            Destroy(choiceButtonContainer.GetChild(i).gameObject);
+        }
+        
+        characterController.HideAllNonPlayers();
+        InitializeCharacterApproach();
     }
 
     public void OnSendClicked()
