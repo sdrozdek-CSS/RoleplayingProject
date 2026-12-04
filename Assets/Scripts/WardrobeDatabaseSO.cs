@@ -93,8 +93,6 @@ public class WardrobeDatabaseSO : ScriptableObject
                 SetSingleImage(doll.hairLayer, null, Color.white);
             }
         }
-
-        
     }
     
     public void ApplyProfileToNPC(RPCharacterSO character, NonPlayerPaperDollLayerGroup doll)
@@ -104,7 +102,6 @@ public class WardrobeDatabaseSO : ScriptableObject
         ApplySprite(doll.baseBodyLayer, character.bodySprite);
         ApplySprite(doll.outerwearLayer, character.outfitSprite);
         ApplySprite(doll.hairLayer, character.hairSprite);
-        
     }
 
     private void ApplySprite(Image target, List<Sprite> pool, int index, Color tint)

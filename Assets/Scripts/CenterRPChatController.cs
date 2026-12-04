@@ -106,7 +106,6 @@ public class CenterRPChatController : MonoBehaviour
         {
             StartRPWithNPC(npc, CharacterCreatorController.CurrentPlayerProfile);
         });
-
     }
 
     /// <summary>
