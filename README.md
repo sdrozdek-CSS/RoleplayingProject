@@ -1,6 +1,6 @@
 # Tavern Talk — 2D Paper-Doll & Local LLM Roleplaying Game
 
-A 2D Unity roleplaying and visual novel game set in a simple sword-and-sorcery world. Players customize their character using a modular 12-layer paper-doll system and engage in open-ended, MMO-style text roleplay powered locally by **Ollama** (`llama3.2`)—requiring no internet connection or cloud API keys.
+A 2D Unity roleplaying and visual novel game set in a simple sword-and-sorcery world. Players customize their character using a modular 12-layer paper-doll system and engage in open-ended, MMO-style text roleplay powered locally by **Ollama** (`llama3.2`). Requires no internet connection or cloud API keys.
 
 ---
 
@@ -15,7 +15,7 @@ A 2D Unity roleplaying and visual novel game set in a simple sword-and-sorcery w
   * Dynamically injects both the NPC's `RPCharacterSO` persona/ambient observation hook and the player's custom name, title, and appearance description into the LLM system prompt.
   * Supports MMO-style text formatting (`*emotes*` rendered in warm gold italics alongside `"spoken dialogue"`).
 * **Dual-Portrait Stage UI:**
-  * Displays the player's customized character on the left, the active NPC on the right, and a scrollable `CenterChatPanel` log in the center with subtle procedural portrait sway and reaction hops.
+  * Displays the player's customized character on the left, the active NPC on the right, and a scrollable `CenterChatPanel` log in the center with subtle character sway and reaction hops.
 
 ---
 
@@ -26,7 +26,7 @@ A 2D Unity roleplaying and visual novel game set in a simple sword-and-sorcery w
 | `PlayerCharacterProfile.cs` | Serializable data model storing the player's RP bio, 12 layer indices, and color tints across scenes (`CurrentPlayerProfile`). |
 | `PaperDollLayerGroup.cs` | Component attached to character portrait UI containers holding ordered `Image` references from `backHairLayer` to `handAccessoryLayer`. |
 | `WardrobeDatabaseSO.cs` | `ScriptableObject` holding all sprite pools and `HairstylePair` entries, with `ApplyProfileToDoll()` to render profiles onto any portrait. |
-| `CharacterCreatorController.cs` | Manages the `MainMenu` character creator cyclers, color swatches, live preview updates, and transition into `ConanRPHub`. |
+| `CharacterCreatorController.cs` | Manages the `MainMenu` character creator cyclers, color swatches, live preview updates, and transition into `MainGame`. |
 | `PlayerPortraitLoader.cs` | Attached to the left-side portrait in `ConanRPHub` to dress the player's paper-doll on scene load. |
 | `CenterRPChatController.cs` | Manages the center `ScrollRect` chat log, formatted rich-text output, conversation history, and local Ollama HTTP requests. |
 | `RPCharacterSO.cs` | `ScriptableObject` defining an NPC's name, vibe, opening ambient action, and hidden LLM system persona. |
